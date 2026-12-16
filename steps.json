@@ -1,0 +1,139 @@
+{
+  "about": "Components with their kind of truth, and steps with a pass flag each. A step's criterion stays as first written; a weakened criterion is added under 'weakened' with date and reason. pass is true only on evidence of tier 1 or 2. Tiers: 1 = the truth source itself, 2 = a proxy shown to agree with it, 3 = a proxy never checked against it.",
+  "components": [
+    {
+      "id": "decision-rule",
+      "kind": "computable",
+      "truth": "Recommendation = NRS > 3 OR pain on coughing OR pain on deep breathing, exactly per SPEC A-06/A-07",
+      "reference": "SPEC.md §4 Erfüllungskriterien für A-06 (the table itself)",
+      "cheapestWayToReference": "Encode each Erfüllungskriterium as a table-driven test case the same day",
+      "proxyUntilThen": "None needed — the spec text is directly computable",
+      "measurements": []
+    },
+    {
+      "id": "medical-validity",
+      "kind": "specified",
+      "truth": "The thresholds and wording in the rule table match current pain-therapy literature; later confirmed by a Schmerztherapeut",
+      "reference": "Published guideline/literature passages quoted per rule-table line; a physician's sign-off as the stronger reference",
+      "cheapestWayToReference": "Cite one source per medical line in docs/medical/rule-table.md within week 1; ask the Schmerztherapeut contact when reachable",
+      "proxyUntilThen": "Rule table reviewed by the second author (both are medical students) — tier 3 until a quoted source or a physician agrees",
+      "measurements": []
+    },
+    {
+      "id": "capture-ui",
+      "kind": "observed",
+      "truth": "A postoperative patient completes NRS + two yes/no questions unaided and the stored value is what they meant",
+      "reference": "Real postoperative patients on the ward (kept/changed/dropped verdicts) — not yet reachable",
+      "cheapestWayToReference": "Simulated-patient sessions by the two authors with scenario cards, verdict logged per field",
+      "proxyUntilThen": "Simulated-patient protocol (docs/usability/) — tier 3 until it agrees with real patients",
+      "measurements": []
+    },
+    {
+      "id": "reminder",
+      "kind": "computable",
+      "truth": "The patient is notified exactly when the next Anamnese is due (pure scheduler logic); the observed half — being noticed and completing it — is measured as capture-ui",
+      "reference": "SPEC A-04 Erfüllungskriterium + fake-timer tests of the due-time logic",
+      "cheapestWayToReference": "Scheduler as a pure function nextDue(lastEntry, interval), tested with vitest fake timers",
+      "proxyUntilThen": "Simulated sessions for the noticed-and-completed half — tier 3",
+      "measurements": []
+    },
+    {
+      "id": "storage",
+      "kind": "bounded",
+      "truth": "Entries persist on the device only, holding exactly {timestamp, nrs, coughPain, deepBreathPain, recommended} — nothing identifying, nothing more",
+      "reference": "DSGVO pseudonymity principle + the storage schema test that rejects any other field",
+      "cheapestWayToReference": "Schema test from the first stored entry onward",
+      "proxyUntilThen": "The schema test is the reference for its bound; the DSGVO reading of 'pseudonymous' is tier 3 until the team confirms it against DSGVO text/consult",
+      "measurements": []
+    },
+    {
+      "id": "disclaimer",
+      "kind": "specified",
+      "truth": "Every recommendation screen carries the disclaimer wording; the app never presents itself as diagnosis or dosing order (SPEC §5)",
+      "reference": "SPEC.md §5 Abgrenzung as contract text, asserted by a UI render test",
+      "cheapestWayToReference": "One exact German string in docs/medical/rule-table.md, asserted on the result screen",
+      "proxyUntilThen": "None needed — the contract text is directly testable",
+      "measurements": []
+    }
+  ],
+  "steps": [
+    {
+      "id": "0.1",
+      "component": "decision-rule",
+      "title": "Stage 0: encode A-06 as the reference test",
+      "criterion": "src/core/rule.ts + src/core/rule.test.ts: `npx vitest run src/core/rule.test.ts` is green with at least 11 cases — all 8 combinations of (NRS>3, coughPain, deepBreathPain), NRS boundary 3 -> no recommendation and 4 -> recommendation, NRS 8 -> stored value 8 kept; each case names its SPEC row in a comment",
+      "criterionWritten": "2026-12-16",
+      "evidence": { "kind": "computable", "tier": 1, "command": "npx vitest run src/core/rule.test.ts" },
+      "spike": false,
+      "killLine": null,
+      "pass": false,
+      "result": null,
+      "weakened": []
+    },
+    {
+      "id": "0.2",
+      "component": "medical-validity",
+      "title": "Stage 0: rule table with sources",
+      "criterion": "docs/medical/rule-table.md lists every medical number and wording the app uses (NRS scale, NRS>3 threshold, cough/deep-breath question texts, disclaimer, default interval marked unconfirmed); every medical line names one concrete source (guideline, textbook or paper); the second author records a review verdict in the pull request",
+      "criterionWritten": "2026-12-16",
+      "evidence": { "kind": "specified", "tier": 3, "command": "manual review of docs/medical/rule-table.md in the pull request" },
+      "spike": false,
+      "killLine": null,
+      "pass": false,
+      "result": null,
+      "weakened": []
+    },
+    {
+      "id": "0.3",
+      "component": "capture-ui",
+      "title": "Stage 0: simulated-patient protocol defined, run later on the built UI",
+      "criterion": "docs/usability/protocol.md defines 3 scenario cards and the verdict table; 3 sessions run by the two authors on the working capture screen (each plays the patient once minimum); each of the 3 fields (NRS, cough, deep breath) is completed unaided in at least 2 of 3 sessions; a kept/changed/dropped verdict per field is recorded in a dated session log under docs/usability/",
+      "criterionWritten": "2026-12-16",
+      "evidence": { "kind": "observed", "tier": 3, "command": "manual: session log committed under docs/usability/" },
+      "spike": false,
+      "killLine": null,
+      "pass": false,
+      "result": null,
+      "weakened": []
+    },
+    {
+      "id": "0.4",
+      "component": "reminder",
+      "title": "Stage 0: scheduler as pure function",
+      "criterion": "src/core/schedule.ts is pure (no browser APIs, enforced by the src/core boundary rule); vitest fake-timer tests prove: due exactly at last+interval, not due one minute earlier, overdue list after skipped intervals; the notification call sits behind one interface outside src/core; the default interval is one named constant = 60 minutes, marked 'unconfirmed, medical number'",
+      "criterionWritten": "2026-12-16",
+      "evidence": { "kind": "computable", "tier": 1, "command": "npx vitest run src/core/schedule.test.ts" },
+      "spike": false,
+      "killLine": null,
+      "pass": false,
+      "result": null,
+      "weakened": []
+    },
+    {
+      "id": "0.5",
+      "component": "storage",
+      "title": "Stage 0: schema test on the stored entry",
+      "criterion": "a vitest test round-trips one entry through the storage interface (jsdom) and refuses a payload containing any field outside {timestamp, nrs, coughPain, deepBreathPain, recommended}; no free-text field exists in the type; storage keys are fixed constants",
+      "criterionWritten": "2026-12-16",
+      "evidence": { "kind": "computable", "tier": 1, "command": "npx vitest run src/storage.test.ts" },
+      "spike": false,
+      "killLine": null,
+      "pass": false,
+      "result": null,
+      "weakened": []
+    },
+    {
+      "id": "0.6",
+      "component": "disclaimer",
+      "title": "Stage 0: disclaimer asserted on the result screen",
+      "criterion": "a render test asserts the result screen shows both the recommendation (Ja/Nein) and the exact disclaimer string taken from docs/medical/rule-table.md (single source, imported — not retyped in the component); `npx vitest run src/recommendation.test.tsx` green",
+      "criterionWritten": "2026-12-16",
+      "evidence": { "kind": "specified", "tier": 1, "command": "npx vitest run src/recommendation.test.tsx" },
+      "spike": false,
+      "killLine": null,
+      "pass": false,
+      "result": null,
+      "weakened": []
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permissions": [
+    { "action": "edit", "resource": "SPEC.md", "effect": "deny" },
+    { "action": "edit", "resource": ".claude/settings.json", "effect": "ask" },
+    { "action": "edit", "resource": "opencode.json", "effect": "ask" },
+    { "action": "shell", "resource": "git push *", "effect": "ask" },
+    { "action": "shell", "resource": "gh *", "effect": "ask" },
+    { "action": "shell", "resource": "npm publish *", "effect": "deny" },
+    { "action": "shell", "resource": "wrangler *", "effect": "ask" },
+    { "action": "shell", "resource": "vercel *", "effect": "ask" }
+  ]
+}

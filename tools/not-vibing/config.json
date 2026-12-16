@@ -1,0 +1,44 @@
+{
+  "commands": {
+    "precommit": [
+      "npm run typecheck",
+      "npm run test"
+    ],
+    "full": [
+      "node tools/not-vibing/text-check-all.mjs",
+      "npm run check"
+    ],
+    "typecheck": "npm run typecheck",
+    "lintFile": ""
+  },
+  "lintExtensions": [
+    ".ts",
+    ".tsx",
+    ".js",
+    ".mjs"
+  ],
+  "docsPaths": [
+    "docs/",
+    ".claude/"
+  ],
+  "boundaries": [
+    {
+      "path": "src/core",
+      "forbid": [
+        "document.",
+        "window.",
+        "localStorage",
+        "fetch(",
+        "XMLHttpRequest"
+      ],
+      "reason": "the decision rule is pure logic: testable without a browser, and exactly the table the rule tests encode — no I/O hidden inside it"
+    }
+  ],
+  "stopTimeoutSeconds": 30,
+  "precommitTimeoutSeconds": 300,
+  "protectedBranches": [
+    "main"
+  ],
+  "fullTimeoutSeconds": 1800,
+  "precommitWarnSeconds": 120
+}
