@@ -60,6 +60,15 @@
       "cheapestWayToReference": "One exact German string in docs/medical/rule-table.md, asserted on the result screen",
       "proxyUntilThen": "None needed — the contract text is directly testable",
       "measurements": []
+    },
+    {
+      "id": "harness",
+      "kind": "bounded",
+      "truth": "The enforcement AGENTS.md speaks of binds: a deciding rule-table row without a source cannot enter the repo by hook or by CI, and an agent cannot skip the pre-commit hook through the harness",
+      "reference": "The probes themselves — git's and the harness's own behaviour is the truth source",
+      "cheapestWayToReference": "Run the probes and keep their command output as evidence",
+      "proxyUntilThen": "None needed — enforcement is directly observable",
+      "measurements": []
     }
   ],
   "steps": [
@@ -145,6 +154,30 @@
       "pass": false,
       "result": null,
       "weakened": []
+    },
+    {
+      "id": "H1",
+      "component": "harness",
+      "title": "Enforcement patch (review F2/F3): rule-table source rule + hook-skip denial",
+      "criterion": "two probe runs recorded as command output — (a) staging a rule-table row without `Quelle:` and running `git commit` fails with the named rule, and the same commit via a hook-skipping flag is refused at the permission layer; (b) after the patch, a re-probe shows the failure still occurs through the normal path and CI's copy of the check fails on the same fixture",
+      "criterionWritten": "2026-12-16",
+      "evidence": { "kind": "bounded", "tier": 1, "command": "git commit probes + npx vitest run tools/not-vibing/rule-table.test.mjs" },
+      "spike": false,
+      "killLine": null,
+      "pass": true,
+      "result": {
+        "date": "2026-12-16",
+        "command": "git commit (fixture staged) / git commit --no-verify / vitest",
+        "output": "pre-fix: git commit --no-verify reached git (exit 1 from git, no harness refusal). post-fix: (a) `git commit` with deciding source-less R7 staged -> 'pre-commit: refused (medical rule table). - medical-rule-source: R7 is decided (Status \"Übernommen\") but names no real Quelle (\"offen\")' exit 1, HEAD unchanged; `git commit --no-verify` -> harness {\"type\":\"permission.rejected\"}, git never ran; (b) `npx vitest run tools/not-vibing/rule-table.test.mjs` -> Tests 5 passed (5), the same fixture row refused by the named rule; `npm run check` -> Tests 17 passed (17); full-check passed on 4a44b7c4fe",
+        "branch": "h1-enforcement-patch"
+      },
+      "weakened": [
+        {
+          "date": "2026-12-16",
+          "what": "the goal's framing 'every changed rule-table.md row carries a real Quelle' became: a changed/added row must carry a real Quelle or keep a Status that says 'offen'",
+          "reason": "rule-table.md's own header defines offen rows as the legitimate tier-3 state ('until they carry a source they are tier 3 and decide nothing'); a strict rule would block step 0.2's own open work — even a status-wording edit to an offen row — and invite fake sources. The probe criterion is unchanged: a staged deciding row without a source fails `git commit`."
+        }
+      ]
     }
   ]
 }

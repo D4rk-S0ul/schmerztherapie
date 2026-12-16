@@ -8,6 +8,14 @@
     { "action": "shell", "resource": "gh *", "effect": "ask" },
     { "action": "shell", "resource": "npm publish *", "effect": "deny" },
     { "action": "shell", "resource": "wrangler *", "effect": "ask" },
-    { "action": "shell", "resource": "vercel *", "effect": "ask" }
+    { "action": "shell", "resource": "vercel *", "effect": "ask" },
+    { "action": "shell", "resource": "*--no-verify*", "effect": "deny" },
+    { "action": "shell", "resource": "*commit -n*", "effect": "deny" },
+    { "action": "shell", "resource": "*commit *-n *", "effect": "deny" },
+    { "action": "shell", "resource": "*commit *-n", "effect": "deny" },
+    { "action": "shell", "resource": "*core.hooksPath*", "effect": "deny" },
+    { "action": "shell", "resource": "*core.hookspath*", "effect": "deny" },
+    { "action": "shell", "resource": "git config core.hooksPath .githooks", "effect": "allow" },
+    { "action": "shell", "resource": "git config core.hookspath .githooks", "effect": "allow" }
   ]
 }

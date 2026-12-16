@@ -71,6 +71,35 @@ function remedy(kind) {
   return "Usually a \\u escape that arrived as the literal character: write the escape again, or code that needs none (for example a numeric char code); if the character is meant, add its code to allowInvisible in tools/not-vibing/config.json.";
 }
 
+// The never-rule "no medical threshold invented by an agent" on the file agents actually edit
+// (review F3). A row of docs/medical/rule-table.md that DECIDES (its Status does not say
+// "offen") must name a real Quelle. A row still marked "offen" decides nothing, so it may carry
+// a placeholder source — that is step 0.2's open work, not a violation. Content-based: identical
+// in the git hook and in CI, so a bypassed hook cannot land a deciding row without a source.
+export function checkRuleTable(text) {
+  const problems = [];
+  for (const line of text.split(/\r?\n/)) {
+    if (!/^\|\s*R\d+\s*\|/.test(line)) continue;
+    const cell = line.split("|");
+    const id = (cell[1] || "").trim();
+    const quelle = (cell[4] || "").trim();
+    const status = (cell[5] || "").trim();
+    if (/offen/i.test(status)) continue; // decides nothing yet
+    if (ruleTableSourceMissing(quelle)) {
+      problems.push(`medical-rule-source: ${id} is decided (Status "${status}") but names no real Quelle ("${quelle || "empty"}"). Put a cited source in the Quelle column, or mark the row "offen" until one exists.`);
+    }
+  }
+  return problems;
+}
+
+// Placeholder sources that decide nothing: empty, or a lone "offen"/"keine"/"n/a"/dash. A real
+// reference (SPEC.md, a guideline, "Leitlinie X S.12") is not a placeholder even beside notes.
+function ruleTableSourceMissing(quelle) {
+  const q = quelle.trim();
+  if (q === "") return true;
+  return /^(offen|keine|n\/?a|tbd|todo|-+|—+)\b/i.test(q);
+}
+
 // Boundary rules from config.json: files under `path` must not contain any `forbid` string.
 export function checkBoundaries(relPath, text, config = {}) {
   const out = [];
