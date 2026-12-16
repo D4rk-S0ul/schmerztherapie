@@ -26,6 +26,11 @@
       "measurements": [
         {
           "date": "2026-12-16",
+          "what": "Team dictate of the three capture questions recorded in docs/medical/rule-table.md: R1 one combined VAS/NRS slider (0–10, green→red background, one stored value — closes F10); R3 \"Können Sie gerade husten?\" and R4 \"Können Sie gerade tief einatmen?\" — stored as answered, no pain value derived. Rows stay Entwurf/offen: verbal, it describes, decides nothing (PR #8)",
+          "tier": 3
+        },
+        {
+          "date": "2026-12-16",
           "what": "Verbal physician goal dictated by the team and recorded in docs/medical/rule-table.md (ward goal NRS 2–3; Hüsteln and deep breathing possible) — agrees with R2's three triggers and changes no number; unsigned and verbal, so it describes, it does not decide (R2 stays offen)",
           "tier": 3
         }
