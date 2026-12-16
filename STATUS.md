@@ -1,45 +1,40 @@
 # Status
 
-Last session: 2026-12-16 (H2: dated criterion rewrites for 0.2/0.5/0.6 per review F1/F9; F8 tenses fixed;
-merge routine changed by user request — agent asks "okay to merge?" then merges).
+Last session: 2026-12-16 (step 0.4 passed tier 1; the team's verbal physician note recorded on R2 — still `offen`).
 
 ## Where we stand
 
-- PR #4 (H1 enforcement patch) merged by the user's instruction: squash `047dca8`. What binds on `main`
-  now: `opencode.json` permissions (hook-skip flags and `core.hooksPath` redirection denied),
+- Step 0.4 passed, tier 1 (PR #6): `src/core/schedule.ts` is pure (`nextDue`/`isDue`/`missedDueTimes`,
+  `DEFAULT_INTERVAL_MINUTES = 60` marked unconfirmed per R6); the notification call sits behind the one
+  `ReminderNotifier` interface in `src/reminder/notifier.ts`. Probes:
+  `npx vitest run src/core/schedule.test.ts` -> `Tests 7 passed (7)`; `npm run check` -> `Tests 26 passed (26)`.
+- The team dictated a physician's verbal goal (NRS 2–3; Hüsteln and tiefe Atmung possible), recorded in
+  `docs/medical/rule-table.md` under R2. It agrees with A-06's three triggers and changes no number. Verbal
+  and unsigned, it is tier 3 — describes, decides nothing: R2 stays `offen` until a written line (physician's
+  name + date) or a quotable guideline passage is recorded; medical-validity stays tier 3.
+- Enforced on `main` since H1: `opencode.json` permissions (hook-skip flags, `core.hooksPath` redirection),
   `.githooks/pre-commit` (rule-table source rule), CI (`tools/not-vibing/rule-table.test.mjs`).
-  Not yet: git-guard's parsing of obfuscated combined flags (candidate follow-up from H1).
-- H2 (harness) passed, tier 1 — the probes as file+command output: steps.json 0.2 and 0.6 keep their
-  first-written criterion text, each gained a dated `weakened` entry (reasons name F1/F9); 0.5's jsdom
-  decision pinned the same way; storage's reference and AGENTS.md's disclaimer line now say "will be
-  enforced (step 0.5/0.6)" instead of present tense (F8). `npm run check` -> `Tests 17 passed (17)`.
-- Merge routine changed at the user's request (this session): session-end step 9 + AGENTS.md now say the
-  agent asks "okay to merge?" once CI is green and squash-merges on the yes. First session applying it: this one.
-- Review items still open: F7 (no-network proxy — CSP upgrade proposed), F10 (A-01's VAS half).
-  F1/F8/F9 were closed today; F2/F3/F5 closed with H1; F4/F6 fixed earlier.
+  Open follow-up from H1: git-guard's parsing of obfuscated combined flags.
+- Review items open: F7 (no-network proxy — CSP upgrade proposed), F10 (A-01's VAS half).
+  F1/F8/F9 closed 2026-12-16; F2/F3/F5 closed with H1; F4/F6 earlier.
 - Stack and constraints unchanged (Vite+React+TS+Vitest, static hosting, device-local data): `docs/adr/0001`;
   remote and protection: `docs/adr/0002`.
 
 ## Next step
 
-- Step 0.2 (rule table with sources) can now pass honestly — its evidence wiring is re-tiered (F1). It runs
-  once the authors bring the sources into `docs/medical/rule-table.md`; the H1 pre-commit rule will refuse
-  any deciding row without a real Quelle.
-- If sources aren't in yet: step 0.4 (scheduler as pure function, tier 1) is unblocked and needs nothing
-  from the user.
+- Step 0.6 (disclaimer asserted on the result screen; R5's string is the single source the test reads;
+  jsdom + @testing-library/react install is the pinned decision) — unblocked, needs nothing from the user.
+- Step 0.2 runs when the sources sit quoted in `docs/medical/rule-table.md`; step 0.5 waits on the F10
+  verdict below.
 
 ## Waiting for the user
 
-- The two authors pull the sources for the NRS scale and the NRS > 3 threshold into `docs/medical/rule-table.md`.
-- A-01 says "kombinierte VAS und NRS" but the frozen storage field list holds only `nrs`: one combined value,
-  or a second value to store? This settles step 0.5's schema (review F10).
-- The default reminder interval is 60 min — a placeholder, not a medical number; confirm with a physician when
-  reachable.
-- jsdom + @testing-library/react will be added as devDependencies when 0.5/0.6 run (free, npm-only) — pinned
-  decision, no action needed, noted so the installs don't surprise.
-
-## State at session start (measured by tools/not-vibing/session-start.mjs)
-
-- CI: latest run on main success (2026-12-16, id 49878426132); local main was 0 commit(s) ahead of it
-- git: main was 0 commit(s) ahead of origin; no release tags exist yet
-- Outside review: last 2026-12-16; 0 active weeks without one
+- Quote a real source per medical line for R1/R2 in `docs/medical/rule-table.md` (step 0.2); the pre-commit
+  rule refuses deciding rows without one.
+- R2's physician note: the written anchor — the physician's name + date, or one written line from them, or a
+  guideline quote — then the team flips the Status.
+- F10: A-01 says "kombinierte VAS und NRS" but the frozen field list holds only `nrs` — one combined value, or
+  a second value to store? Settles step 0.5's schema.
+- The 60-min default interval stays a placeholder (R6), ärztlich zu bestätigen when a physician is reachable.
+- jsdom + @testing-library/react will be added as devDependencies when 0.6 runs (free, npm-only) — pinned,
+  noted so the installs don't surprise.

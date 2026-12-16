@@ -23,7 +23,13 @@
       "reference": "Published guideline/literature passages quoted per rule-table line; a physician's sign-off as the stronger reference",
       "cheapestWayToReference": "Cite one source per medical line in docs/medical/rule-table.md within week 1; ask the Schmerztherapeut contact when reachable",
       "proxyUntilThen": "Rule table reviewed by the second author (both are medical students) — tier 3 until a quoted source or a physician agrees",
-      "measurements": []
+      "measurements": [
+        {
+          "date": "2026-12-16",
+          "what": "Verbal physician goal dictated by the team and recorded in docs/medical/rule-table.md (ward goal NRS 2–3; Hüsteln and deep breathing possible) — agrees with R2's three triggers and changes no number; unsigned and verbal, so it describes, it does not decide (R2 stays offen)",
+          "tier": 3
+        }
+      ]
     },
     {
       "id": "capture-ui",
@@ -41,7 +47,13 @@
       "reference": "SPEC A-04 Erfüllungskriterium + fake-timer tests of the due-time logic",
       "cheapestWayToReference": "Scheduler as a pure function nextDue(lastEntry, interval), tested with vitest fake timers",
       "proxyUntilThen": "Simulated sessions for the noticed-and-completed half — tier 3",
-      "measurements": []
+      "measurements": [
+        {
+          "date": "2026-12-16",
+          "what": "src/core/schedule.test.ts: 7 fake-timer cases green against SPEC A-04's Erfüllungskriterium (npx vitest run src/core/schedule.test.ts -> Tests 7 passed (7)); the notification call sits behind the one ReminderNotifier interface outside src/core",
+          "tier": 1
+        }
+      ]
     },
     {
       "id": "storage",
@@ -131,8 +143,13 @@
       "evidence": { "kind": "computable", "tier": 1, "command": "npx vitest run src/core/schedule.test.ts" },
       "spike": false,
       "killLine": null,
-      "pass": false,
-      "result": null,
+      "pass": true,
+      "result": {
+        "date": "2026-12-16",
+        "command": "npx vitest run src/core/schedule.test.ts",
+        "output": "Test Files 1 passed (1); Tests 7 passed (7) — due exactly at last+interval, not due one minute earlier, three skipped intervals listed oldest-first (and empty while not due), DEFAULT_INTERVAL_MINUTES = 60 marked unconfirmed per R6; notification behind the one ReminderNotifier interface (src/reminder/notifier.ts, 2 more tests); npm run check -> Test Files 5 passed (5), Tests 26 passed (26)",
+        "branch": "step-0.4-scheduler"
+      },
       "weakened": []
     },
     {
