@@ -71,7 +71,13 @@
       "reference": "SPEC.md §5 Abgrenzung as contract text, asserted by a UI render test",
       "cheapestWayToReference": "One exact German string in docs/medical/rule-table.md, asserted on the result screen",
       "proxyUntilThen": "None needed — the contract text is directly testable",
-      "measurements": []
+      "measurements": [
+        {
+          "date": "2026-12-16",
+          "what": "src/recommendation.test.tsx: 4 render cases green — the result screen shows the recommendation (Ja/Nein) and rule-table R5's exact Wortlaut, which the test reads itself from docs/medical/rule-table.md via readFileSync; a 4th test scans src/ and refuses any second copy of the string (npx vitest run src/recommendation.test.tsx -> Tests 4 passed (4))",
+          "tier": 1
+        }
+      ]
     },
     {
       "id": "harness",
@@ -180,8 +186,13 @@
       "evidence": { "kind": "specified", "tier": 1, "command": "npx vitest run src/recommendation.test.tsx" },
       "spike": false,
       "killLine": null,
-      "pass": false,
-      "result": null,
+      "pass": true,
+      "result": {
+        "date": "2026-12-16",
+        "command": "npx vitest run src/recommendation.test.tsx",
+        "output": "Test Files 1 passed (1); Tests 4 passed (4) — the screen shows Ja (NRS 5, and Ja via the coughPain trigger at NRS 1) and Nein (NRS 2), each carrying the exact R5 Wortlaut the test extracts from docs/medical/rule-table.md with readFileSync (app side reads it through Vite's ?raw import — different mechanism, no copy in src/; a src/ scan test refuses one); probe: deleting the disclaimer from the screen -> Tests 2 failed | 2 passed, restored -> 4 passed; npm run check -> Test Files 6 passed (6), Tests 30 passed (30); full-check passed on ec1058a4dd",
+        "branch": "step-0.6-disclaimer"
+      },
       "weakened": [
         {
           "date": "2026-12-16",
