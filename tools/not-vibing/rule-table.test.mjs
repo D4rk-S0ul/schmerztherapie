@@ -37,11 +37,15 @@ test("a deciding row with a cited source passes", () => {
 });
 
 test("promoting an offen row to decided without removing the placeholder source is refused", () => {
-  const promoted = TABLE.replace(
-    "| R4 | Frage tiefe Atmung | (Entwurf nötig, einfache Sprache) | offen | offen |",
-    "| R4 | Frage tiefe Atmung | \"Schmerzt es bei tiefer Atmung?\" | offen | Übernommen |",
-  );
-  expect(promoted).not.toBe(TABLE); // guard: the row this test rewrites still exists
+  // Line-based so the probe survives any wording change to the R4 row itself.
+  const promoted = TABLE.split("\n")
+    .map((line) =>
+      line.includes("| R4 | Frage tiefe Atmung |")
+        ? '| R4 | Frage tiefe Atmung | "Können Sie gerade tief einatmen?" | offen | Übernommen |'
+        : line,
+    )
+    .join("\n");
+  expect(promoted).not.toBe(TABLE); // guard: the R4 row this test rewrites still exists
   const problems = checkRuleTable(promoted);
   expect(problems.length).toBe(1);
   expect(problems[0]).toMatch(/^medical-rule-source: R4 /);
