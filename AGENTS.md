@@ -35,8 +35,9 @@ students) against sources — never invented by an agent.
 - A mistake that needs a note a second time gets a hook, script or test; the note then only
   points to it.
 - A bigger bet is a spike: throwaway code, one number against a kill line fixed beforehand.
-- Work on a branch; push it and open a draft pull request, which runs CI. The user sees the
-  evidence and merges. `main` changes only through that merge.
+- Work on a branch; push it and open a draft pull request, which runs CI. At session end the
+  agent asks the user once, "okay to merge?", and on the yes marks the PR ready and
+  squash-merges it (session-end skill, step 9). `main` changes only through that merge.
 - One home per fact: `STATUS.md` (where we stand, rewritten each session), `steps.json`
   (steps), `docs/adr/` (only decisions that would surprise a newcomer), git (history).
   No other plan, parked or notes files.
@@ -60,7 +61,8 @@ students) against sources — never invented by an agent.
   deploy or quota spend. Static GitHub Pages only. Reason: the project's hard constraint.
 - The app never speaks as a diagnosis or dosing order: the recommendation screen always
   carries the disclaimer wording ("Entscheidungshilfe, kein Ersatz für ärztliche
-  Anweisungen"), enforced by a UI text test.
+  Anweisungen"). A UI text test will enforce it once step 0.6 builds it — until then this
+  line is prose, not enforcement.
 
 ## Medical context
 

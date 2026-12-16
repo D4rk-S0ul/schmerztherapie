@@ -47,7 +47,7 @@
       "id": "storage",
       "kind": "bounded",
       "truth": "Entries persist on the device only, holding exactly {timestamp, nrs, coughPain, deepBreathPain, recommended} — nothing identifying, nothing more",
-      "reference": "DSGVO pseudonymity principle + the storage schema test that rejects any other field",
+      "reference": "DSGVO pseudonymity principle + the schema test that will reject any other field (built by step 0.5 — planned, not yet running)",
       "cheapestWayToReference": "Schema test from the first stored entry onward",
       "proxyUntilThen": "The schema test is the reference for its bound; the DSGVO reading of 'pseudonymous' is tier 3 until the team confirms it against DSGVO text/consult",
       "measurements": []
@@ -96,12 +96,18 @@
       "title": "Stage 0: rule table with sources",
       "criterion": "docs/medical/rule-table.md lists every medical number and wording the app uses (NRS scale, NRS>3 threshold, cough/deep-breath question texts, disclaimer, default interval marked unconfirmed); every medical line names one concrete source (guideline, textbook or paper); the second author records a review verdict in the pull request",
       "criterionWritten": "2026-12-16",
-      "evidence": { "kind": "specified", "tier": 3, "command": "manual review of docs/medical/rule-table.md in the pull request" },
+      "evidence": { "kind": "specified", "tier": 1, "command": "npx vitest run tools/not-vibing/rule-table.test.mjs (the mechanical half: refuses any deciding row whose Quelle is not a real, locatable quote) + the second author's quote-by-quote verdict against the source documents, written in the pull request (the named-source half)" },
       "spike": false,
       "killLine": null,
       "pass": false,
       "result": null,
-      "weakened": []
+      "weakened": [
+        {
+          "date": "2026-12-16",
+          "what": "the evidence wiring was rewritten before the step runs: the pass claim is (a) every deciding medical row in rule-table.md carries in Quelle a verbatim quote with a location inside the named document (page/section/DOI), refused mechanically otherwise by the H1 rule (pre-commit + tools/not-vibing/rule-table.test.mjs), and (b) the second author checks each quote against that document and records the verdict in the pull request. Tier 1 is claimed only for the quote-verbatim claim — the quote and its location are themselves the artifact; agreement of the quote with the number (medical correctness) stays tier 2 at best (reviewed by the second author) until a Schmerztherapeut agrees, per the component's proxyUntilThen.",
+          "reason": "Review F1: the first wiring ('names one concrete source', tier 3, 'manual review') contradicted this file's rule 'pass is true only on evidence of tier 1 or 2' — the step could never pass as written, and 'names a source' was a tier-3 proxy never checked against the source document. For a specified component the quoted passage is its own reference (medical-validity's reference says exactly this). Written now, before any result is seen: a dated rewrite, the original criterion text kept above untouched."
+        }
+      ]
     },
     {
       "id": "0.3",
@@ -140,7 +146,13 @@
       "killLine": null,
       "pass": false,
       "result": null,
-      "weakened": []
+      "weakened": [
+        {
+          "date": "2026-12-16",
+          "what": "'(jsdom)' is pinned to a decision now, not left to the step: jsdom is added as an npm devDependency when this step runs and the test opts in per file (`// @vitest-environment jsdom`); vitest's default environment stays 'node' and the src/core boundary rule is untouched; localStorage access stays behind the storage interface.",
+          "reason": "Review F9: jsdom was in neither devDependencies nor the vite config, so 0.5 would stall mid-step on a dependency decision the criterion presupposed. Pinned before any result (free, npm-only — the zero-running-cost constraint holds). The criterion text above is unchanged; this addition only settles how '(jsdom)' is satisfied."
+        }
+      ]
     },
     {
       "id": "0.6",
@@ -153,7 +165,13 @@
       "killLine": null,
       "pass": false,
       "result": null,
-      "weakened": []
+      "weakened": [
+        {
+          "date": "2026-12-16",
+          "what": "'imported (not retyped)' gets its concrete mechanism: the test reads docs/medical/rule-table.md with readFileSync, extracts R5's Wortlaut and asserts the rendered result screen shows exactly that string — the Markdown is read by the test, never imported by the component, and no second copy of the string exists in src/. Render: vitest with jsdom + @testing-library/react, both added as devDependencies when this step runs, per file `// @vitest-environment jsdom`.",
+          "reason": "Review F9: a Markdown file cannot be `import`ed under this tsconfig/vitest setup, so the word 'imported' as first written could only be satisfied by retyping — the exact shortcut the criterion meant to forbid; and neither jsdom nor a render lib was present or configured. Pinned before any result is seen; the original criterion text above is kept untouched."
+        }
+      ]
     },
     {
       "id": "H1",
@@ -178,6 +196,24 @@
           "reason": "rule-table.md's own header defines offen rows as the legitimate tier-3 state ('until they carry a source they are tier 3 and decide nothing'); a strict rule would block step 0.2's own open work — even a status-wording edit to an offen row — and invite fake sources. The probe criterion is unchanged: a staged deciding row without a source fails `git commit`."
         }
       ]
+    },
+    {
+      "id": "H2",
+      "component": "harness",
+      "title": "Dated criterion rewrites (review F1/F9) + planned-mechanism tenses (F8)",
+      "criterion": "steps.json 0.2 keeps its first-written criterion text and gains a weakened entry dated 2026-12-16 whose what replaces the evidence wiring with 'every medical line carries a per-row quoted, locatable source (page/section) = tier 1 for the quote-verbatim claim' and whose reason names review F1; the 0.6 entry likewise keeps its original text and gains a dated rewrite fixing the F9 jsdom dependency in its evidence command; the F8 planned-mechanism tense in AGENTS.md is corrected in the same change; `npm run check` output shows all tests passing",
+      "criterionWritten": "2026-12-16",
+      "evidence": { "kind": "bounded", "tier": 1, "command": "read steps.json 0.2/0.6 entries + npm run check" },
+      "spike": false,
+      "killLine": null,
+      "pass": true,
+      "result": {
+        "date": "2026-12-16",
+        "command": "node -e \"JSON.parse(...)\" && npm run check",
+        "output": "steps.json: valid JSON; npm run check -> Test Files 3 passed (3), Tests 17 passed (17), typecheck clean. 0.2 and 0.6 keep their first-written criterion text, each with a dated weakened entry (reasons name F1/F9). Note: 0.6's evidence command line is unchanged (same vitest command) — the F9 jsdom fix pins the dependency decision (jsdom + @testing-library/react, added when the step runs) in the weakened entry's what, which is where the dependency was missing, not in the command string. Beyond the criterion, in F8/F9 scope: 0.5 gained its jsdom pinning and the storage component's reference got the planned tense.",
+        "branch": "f1-f9-criterion-rewrites"
+      },
+      "weakened": []
     }
   ]
 }
