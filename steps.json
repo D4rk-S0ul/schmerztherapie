@@ -8,7 +8,13 @@
       "reference": "SPEC.md §4 Erfüllungskriterien für A-06 (the table itself)",
       "cheapestWayToReference": "Encode each Erfüllungskriterium as a table-driven test case the same day",
       "proxyUntilThen": "None needed — the spec text is directly computable",
-      "measurements": []
+      "measurements": [
+        {
+          "date": "2026-12-16",
+          "what": "src/core/rule.test.ts: 11 cases green against the SPEC A-06 table and A-01's Erfüllungskriterium (npx vitest run src/core/rule.test.ts -> Tests 11 passed (11))",
+          "tier": 1
+        }
+      ]
     },
     {
       "id": "medical-validity",
@@ -66,8 +72,13 @@
       "evidence": { "kind": "computable", "tier": 1, "command": "npx vitest run src/core/rule.test.ts" },
       "spike": false,
       "killLine": null,
-      "pass": false,
-      "result": null,
+      "pass": true,
+      "result": {
+        "date": "2026-12-16",
+        "command": "npx vitest run src/core/rule.test.ts",
+        "output": "Test Files 1 passed (1); Tests 11 passed (11) — 8 combination cases, boundaries 3 -> no / 4 -> yes, NRS 8 kept; each case names its SPEC row in a comment",
+        "branch": "step-0.1-decision-rule"
+      },
       "weakened": []
     },
     {
