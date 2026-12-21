@@ -29,5 +29,11 @@ triggers fire on "Nein" (cannot), and the stored entry's fields become possibili
 verdict is written here, this changes no SPEC text and decides nothing; step 0.5's criterion
 gets its dated rewrite only after it.
 
+Verdict written 2026-12-21 (given by the team in session): yes — "Nein" on Q2/Q3 fires R2's
+two non-NRS triggers, and the stored entry's fields are coughPossible/deepBreathPossible in
+place of coughPain/deepBreathPain. This settles the storage schema (step 0.5 runs on it).
+It changes no SPEC text and flips no row's Status here: R2 still waits for the physician's
+written anchor, R3/R4 still wait for the wording confirmation.
+
 Not in this table on purpose: A-05, A-08, A-09, A-10 — no thresholds exist yet, so nothing
 may be built for them (AGENTS.md, Medical context).
