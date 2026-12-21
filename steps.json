@@ -63,11 +63,17 @@
     {
       "id": "storage",
       "kind": "bounded",
-      "truth": "Entries persist on the device only, holding exactly {timestamp, nrs, coughPain, deepBreathPain, recommended} — nothing identifying, nothing more",
-      "reference": "DSGVO pseudonymity principle + the schema test that will reject any other field (built by step 0.5 — planned, not yet running)",
+      "truth": "Entries persist on the device only, holding exactly {timestamp, nrs, coughPossible, deepBreathPossible, recommended} — nothing identifying, nothing more",
+      "reference": "DSGVO pseudonymity principle + the schema test that rejects any other field (built by step 0.5)",
       "cheapestWayToReference": "Schema test from the first stored entry onward",
       "proxyUntilThen": "The schema test is the reference for its bound; the DSGVO reading of 'pseudonymous' is tier 3 until the team confirms it against DSGVO text/consult",
-      "measurements": []
+      "measurements": [
+        {
+          "date": "2026-12-21",
+          "what": "src/storage.test.ts: 9 jsdom cases green — round-trip through the storage interface (exactly one fixed key), refusal of any field outside the five settled fields, no free-text field in the type (npx vitest run src/storage.test.ts -> Tests 9 passed (9)); probe: removing the refusal -> 2 failed | 7 passed, restored -> 9 passed",
+          "tier": 1
+        }
+      ]
     },
     {
       "id": "disclaimer",
@@ -172,13 +178,23 @@
       "evidence": { "kind": "computable", "tier": 1, "command": "npx vitest run src/storage.test.ts" },
       "spike": false,
       "killLine": null,
-      "pass": false,
-      "result": null,
+      "pass": true,
+      "result": {
+        "date": "2026-12-21",
+        "command": "npx vitest run src/storage.test.ts",
+        "output": "Test Files 1 passed (1); Tests 9 passed (9) — round-trip through the storage interface (jsdom, per file) writing exactly the one fixed key; parseEntry refuses any field outside {timestamp, nrs, coughPossible, deepBreathPossible, recommended}, missing fields, wrong types and non-objects; the type scan shows every StoredEntry member is number/boolean (no free-text field); ENTRIES_KEY pinned as a fixed constant. Probe: removing the out-of-schema refusal -> Tests 2 failed | 7 passed, restored -> 9 passed. npm run check -> Test Files 7 passed (7), Tests 39 passed (39). Field set per the team's written verdict of 2026-12-21 (dated criterion rewrite above, written before the test ran).",
+        "branch": "step-0.5-storage-schema"
+      },
       "weakened": [
         {
           "date": "2026-12-16",
           "what": "'(jsdom)' is pinned to a decision now, not left to the step: jsdom is added as an npm devDependency when this step runs and the test opts in per file (`// @vitest-environment jsdom`); vitest's default environment stays 'node' and the src/core boundary rule is untouched; localStorage access stays behind the storage interface.",
           "reason": "Review F9: jsdom was in neither devDependencies nor the vite config, so 0.5 would stall mid-step on a dependency decision the criterion presupposed. Pinned before any result (free, npm-only — the zero-running-cost constraint holds). The criterion text above is unchanged; this addition only settles how '(jsdom)' is satisfied."
+        },
+        {
+          "date": "2026-12-21",
+          "what": "The stored entry's field set is the settled one: {timestamp, nrs, coughPossible, deepBreathPossible, recommended} — the team's written verdict of 2026-12-21 (recorded in docs/medical/rule-table.md) decided that with the possibility questions stored, \"Nein\" on Q2/Q3 fires R2's two non-NRS triggers and the fields are coughPossible/deepBreathPossible in place of coughPain/deepBreathPain. The criterion stands otherwise exactly as first written, and the jsdom pinning above stands with it. src/core/rule.ts is untouched by this step: re-encoding its triggers to the verdict is a separate dated step, when the capture screen wires the flow.",
+          "reason": "STATUS.md: step 0.5's criterion gets its dated rewrite only after the verdict; the verdict was written 2026-12-21. Not a weakening: the bound keeps its strength — exactly these five fields, nothing more, no free text — only its content is settled by the team. Written before any test ran."
         }
       ]
     },
